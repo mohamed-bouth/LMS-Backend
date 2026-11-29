@@ -74,7 +74,7 @@ paths:
     get:
       summary: Get trainer course and learner statistics
       tags: [Trainer]
-      description: Returns enrollment and progress totals across the authenticated trainer's courses, plus per-course statistics. Average progress is calculated from eligible enrollments that have a progress percentage greater than zero. Completion rate uses all enrollments, including dropped enrollments, as its denominator.
+      description: Returns enrollment and progress totals across the authenticated trainer's courses, plus per-course statistics. Enrolled learner counts include active and completed enrollments; total enrollment counts also include dropped enrollments. Average progress includes eligible active or completed enrollments with progress greater than zero. Completion rate uses all enrollments, including dropped enrollments, as its denominator.
       security:
         - bearerAuth: []
       responses:

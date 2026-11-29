@@ -1,0 +1,233 @@
+tags:
+  - name: Admin User Management
+    description: Admin-only user listing, retrieval, creation, and updates
+
+paths:
+  /api/admin/users:
+    get:
+      summary: List users
+      tags: [Admin User Management]
+      description: Returns a paginated list of users. Search matches user names and email addresses. Passwords and reset tokens are not returned.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: role
+          schema:
+            type: string
+            enum: [learner, trainer, admin]
+        - in: query
+          name: accountStatus
+          schema:
+            type: string
+            enum: [active, suspended]
+        - in: query
+          name: search
+          description: Case-insensitive match against name or email; maximum 100 characters.
+          schema:
+            type: string
+            maxLength: 100
+        - in: query
+          name: page
+          description: Positive page number.
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - in: query
+          name: limit
+          description: Number of users per page.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        '200':
+          description: Paginated user list.
+          content:
+            application/json:
+              example:
+                success: true
+                data:
+                  users:
+                    - _id: 672a1b2c3d4e5f6789012349
+                      name: Samira Learner
+                      email: samira@example.com
+                      role: learner
+                      accountStatus: active
+                      createdAt: '2026-10-28T12:00:00.000Z'
+                      updatedAt: '2026-10-28T12:00:00.000Z'
+                  pagination:
+                    page: 1
+                    limit: 20
+                    total: 1
+                    totalPages: 1
+        '400':
+          description: Invalid page, limit, role, account status, or search value.
+        '401':
+          description: Missing, invalid, or expired login token.
+        '403':
+          description: Only admins can manage users.
+
+    post:
+      summary: Create a user
+      tags: [Admin User Management]
+      description: Creates a user with a hashed password. Role defaults to learner and account status defaults to active. Passwords and reset tokens are not returned.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [name, email, password]
+              properties:
+                name:
+                  type: string
+                  minLength: 1
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                  minLength: 8
+                role:
+                  type: string
+                  enum: [learner, trainer, admin]
+                  default: learner
+                accountStatus:
+                  type: string
+                  enum: [active, suspended]
+                  default: active
+            example:
+              name: Samira Learner
+              email: samira@example.com
+              password: '<password>'
+              role: learner
+              accountStatus: active
+      responses:
+        '201':
+          description: User created.
+          content:
+            application/json:
+              example:
+                success: true
+                message: User created successfully.
+                data:
+                  user:
+                    _id: 672a1b2c3d4e5f6789012349
+                    name: Samira Learner
+                    email: samira@example.com
+                    role: learner
+                    accountStatus: active
+                    createdAt: '2026-10-28T12:00:00.000Z'
+                    updatedAt: '2026-10-28T12:00:00.000Z'
+        '400':
+          description: Required fields are missing or a supplied field is invalid.
+        '401':
+          description: Missing, invalid, or expired login token.
+        '403':
+          description: Only admins can manage users.
+        '409':
+          description: A user with that email already exists.
+
+  /api/admin/users/{userId}:
+    parameters:
+      - in: path
+        name: userId
+        required: true
+        description: MongoDB user ID.
+        schema:
+          type: string
+          pattern: '^[0-9a-fA-F]{24}$'
+        example: 672a1b2c3d4e5f6789012349
+    get:
+      summary: Get a user
+      tags: [Admin User Management]
+      description: Returns one user without password or reset-token fields.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: User details.
+          content:
+            application/json:
+              example:
+                success: true
+                data:
+                  user:
+                    _id: 672a1b2c3d4e5f6789012349
+                    name: Samira Learner
+                    email: samira@example.com
+                    role: learner
+                    accountStatus: active
+                    createdAt: '2026-10-28T12:00:00.000Z'
+                    updatedAt: '2026-10-28T12:00:00.000Z'
+        '400':
+          description: Invalid user ID.
+        '401':
+          description: Missing, invalid, or expired login token.
+        '403':
+          description: Only admins can manage users.
+        '404':
+          description: User was not found.
+
+    patch:
+      summary: Update a user
+      tags: [Admin User Management]
+      description: Updates one or more of name, email, role, or account status. Passwords cannot be changed through this endpoint, and at least one active admin must remain.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              minProperties: 1
+              additionalProperties: false
+              properties:
+                name:
+                  type: string
+                  minLength: 1
+                email:
+                  type: string
+                  format: email
+                role:
+                  type: string
+                  enum: [learner, trainer, admin]
+                accountStatus:
+                  type: string
+                  enum: [active, suspended]
+            example:
+              accountStatus: suspended
+      responses:
+        '200':
+          description: User updated.
+          content:
+            application/json:
+              example:
+                success: true
+                message: User updated successfully.
+                data:
+                  user:
+                    _id: 672a1b2c3d4e5f6789012349
+                    name: Samira Learner
+                    email: samira@example.com
+                    role: learner
+                    accountStatus: suspended
+                    createdAt: '2026-10-28T12:00:00.000Z'
+                    updatedAt: '2026-10-28T12:00:00.000Z'
+        '400':
+          description: No supported fields were supplied, a field is invalid, or changing the user would remove the last active admin.
+        '401':
+          description: Missing, invalid, or expired login token.
+        '403':
+          description: Only admins can manage users.
+        '404':
+          description: User was not found.
+        '409':
+          description: The updated email is already in use.

@@ -182,12 +182,13 @@ export async function createUser(req, res, next) {
       ...fields,
       password: await hashPassword(password),
     });
+    const publicUser = await User.findById(user._id).select(userFields);
 
     return res.status(201).json({
       success: true,
       message: "User created successfully.",
       data: {
-        user,
+        user: publicUser,
       },
     });
   } catch (error) {

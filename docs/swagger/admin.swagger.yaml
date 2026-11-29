@@ -11,7 +11,7 @@ paths:
     get:
       summary: Get global LMS statistics
       tags: [Admin Statistics]
-      description: Returns user totals by role and account status, course and enrollment totals by status, completion rate, average progress for active and completed enrollments, and feedback ratings.
+      description: Returns user totals by role and account status, course and enrollment totals by status, completion rate, average progress, and feedback ratings. Completion rate uses all enrollments, including dropped enrollments, as its denominator. Average progress includes active and completed enrollments, treating missing progress records as zero. Feedback averageRating is null when no feedback has a numeric rating.
       security:
         - bearerAuth: []
       responses:
