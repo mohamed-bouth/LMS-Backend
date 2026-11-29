@@ -271,11 +271,24 @@ Module status values are `accessible`, `locked`, `in progress`, and `done`. The 
   "success": true,
   "data": {
     "coursesCount": 1,
+    "totalEnrollmentsCount": 12,
+    "enrolledLearnersCount": 10,
+    "activeLearnersCount": 8,
+    "completedLearnersCount": 2,
+    "droppedEnrollmentsCount": 2,
+    "learnersWithProgressCount": 8,
+    "completionRate": 17,
+    "averageProgress": 45,
     "courses": [
       {
         "courseId": "<courseId>",
         "courseTitle": "JavaScript Fundamentals",
-        "enrolledLearnersCount": 12,
+        "enrolledLearnersCount": 10,
+        "totalEnrollmentsCount": 12,
+        "activeLearnersCount": 8,
+        "completedLearnersCount": 2,
+        "droppedEnrollmentsCount": 2,
+        "learnersWithProgressCount": 8,
         "averageProgress": 45
       }
     ]
@@ -283,7 +296,56 @@ Module status values are `accessible`, `locked`, `in progress`, and `done`. The 
 }
 ```
 
-`enrolledLearnersCount` counts active and completed enrollments. `averageProgress` is the rounded average progress percentage for enrolled learners with progress greater than zero; it is `0` when there are no such progress records. `coursesCount` is the number of trainer-owned courses in the response.
+`enrolledLearnersCount` counts active and completed enrollments; `totalEnrollmentsCount` also includes dropped enrollments. `completionRate` is the rounded percentage of all enrollments that are completed. `averageProgress` is the rounded average progress percentage for active or completed enrollments with progress greater than zero; it is `0` when there are no such progress records. `learnersWithProgressCount` counts those progress records, and `coursesCount` is the number of trainer-owned courses in the response.
+
+### Admin statistics
+
+`GET /api/admin/statistics` requires an admin bearer token and returns global user, course, enrollment, learner progress, and feedback statistics.
+
+```json
+{
+  "success": true,
+  "data": {
+    "users": {
+      "total": 120,
+      "active": 118,
+      "suspended": 2,
+      "byRole": {
+        "learner": 100,
+        "trainer": 18,
+        "admin": 2
+      }
+    },
+    "courses": {
+      "total": 24,
+      "byStatus": {
+        "draft": 4,
+        "published": 18,
+        "archived": 2
+      }
+    },
+    "enrollments": {
+      "total": 350,
+      "byStatus": {
+        "active": 180,
+        "completed": 130,
+        "dropped": 40
+      },
+      "completionRate": 37
+    },
+    "learning": {
+      "averageProgress": 62
+    },
+    "feedback": {
+      "total": 80,
+      "ratedCount": 75,
+      "averageRating": 4.3
+    }
+  }
+}
+```
+
+`completionRate` is the rounded percentage of all enrollments, including dropped enrollments, that are completed. `learning.averageProgress` is the rounded average across active and completed enrollments; enrollments without a progress record contribute zero. `feedback.averageRating` is `null` when no numeric ratings are available.
 
 ### Admin user management
 
@@ -317,6 +379,7 @@ Protected endpoints require a bearer token and enforce the listed role and owner
 | `POST` | `/api/auth/forgot-password` | Public |
 | `POST` | `/api/auth/reset-password` | Public |
 | `GET` | `/api/profiles/me` | Authenticated user |
+| `GET` | `/api/admin/statistics` | Admin |
 | `GET` | `/api/admin/users` | Admin; supports role, account status, search, and pagination filters |
 | `GET` | `/api/admin/users/:userId` | Admin |
 | `POST` | `/api/admin/users` | Admin |
