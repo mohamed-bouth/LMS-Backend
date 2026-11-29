@@ -236,6 +236,16 @@ describe("Trainer routes", () => {
     expect(response.statusCode).toBe(200);
     expect(response.body.success).toBe(true);
     expect(response.body.data.coursesCount).toBe(2);
+    expect(response.body.data).toMatchObject({
+      totalEnrollmentsCount: 4,
+      enrolledLearnersCount: 3,
+      activeLearnersCount: 2,
+      completedLearnersCount: 1,
+      droppedEnrollmentsCount: 1,
+      learnersWithProgressCount: 2,
+      completionRate: 25,
+      averageProgress: 60,
+    });
 
     const statisticsByCourseId = new Map(
       response.body.data.courses.map((course) => [course.courseId, course]),
@@ -244,6 +254,10 @@ describe("Trainer routes", () => {
     expect(statisticsByCourseId.get(trainerCourse._id.toString())).toMatchObject({
       courseTitle: trainerCourse.title,
       enrolledLearnersCount: 2,
+      totalEnrollmentsCount: 3,
+      activeLearnersCount: 1,
+      completedLearnersCount: 1,
+      droppedEnrollmentsCount: 1,
       averageProgress: 60,
     });
 
