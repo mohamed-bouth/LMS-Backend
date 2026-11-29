@@ -72,9 +72,9 @@ paths:
 
   /api/trainer/statistics:
     get:
-      summary: Get course and learner progress statistics
+      summary: Get trainer course and learner statistics
       tags: [Trainer]
-      description: Returns course count, enrolled learner count, and average progress for each course belonging to the authenticated trainer. Average progress is calculated from learners with a progress percentage greater than zero.
+      description: Returns enrollment and progress totals across the authenticated trainer's courses, plus per-course statistics. Average progress is calculated from eligible enrollments that have a progress percentage greater than zero. Completion rate uses all enrollments, including dropped enrollments, as its denominator.
       security:
         - bearerAuth: []
       responses:
@@ -86,10 +86,23 @@ paths:
                 success: true
                 data:
                   coursesCount: 1
+                  totalEnrollmentsCount: 12
+                  enrolledLearnersCount: 10
+                  activeLearnersCount: 8
+                  completedLearnersCount: 2
+                  droppedEnrollmentsCount: 2
+                  learnersWithProgressCount: 8
+                  completionRate: 17
+                  averageProgress: 45
                   courses:
                     - courseId: 672a1b2c3d4e5f6789012345
                       courseTitle: JavaScript Fundamentals
-                      enrolledLearnersCount: 12
+                      enrolledLearnersCount: 10
+                      totalEnrollmentsCount: 12
+                      activeLearnersCount: 8
+                      completedLearnersCount: 2
+                      droppedEnrollmentsCount: 2
+                      learnersWithProgressCount: 8
                       averageProgress: 45
         '401':
           description: Missing, invalid, or expired login token.

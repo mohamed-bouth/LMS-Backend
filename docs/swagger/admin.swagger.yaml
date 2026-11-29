@@ -1,10 +1,59 @@
 tags:
+  - name: Admin Statistics
+    description: Global user, course, enrollment, learner progress, and feedback statistics
   - name: Admin Configuration
     description: Read and update application email and scheduled task settings
   - name: Admin Jobs
     description: Manually run an available background job
 
 paths:
+  /api/admin/statistics:
+    get:
+      summary: Get global LMS statistics
+      tags: [Admin Statistics]
+      description: Returns user totals by role and account status, course and enrollment totals by status, completion rate, average progress for active and completed enrollments, and feedback ratings.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Global LMS statistics.
+          content:
+            application/json:
+              example:
+                success: true
+                data:
+                  users:
+                    total: 120
+                    active: 118
+                    suspended: 2
+                    byRole:
+                      learner: 100
+                      trainer: 18
+                      admin: 2
+                  courses:
+                    total: 24
+                    byStatus:
+                      draft: 4
+                      published: 18
+                      archived: 2
+                  enrollments:
+                    total: 350
+                    byStatus:
+                      active: 180
+                      completed: 130
+                      dropped: 40
+                    completionRate: 37
+                  learning:
+                    averageProgress: 62
+                  feedback:
+                    total: 80
+                    ratedCount: 75
+                    averageRating: 4.3
+        '401':
+          description: Missing, invalid, or expired login token.
+        '403':
+          description: Only admins can access global statistics.
+
   /api/admin/config:
     get:
       summary: Get application configuration

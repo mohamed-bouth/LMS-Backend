@@ -15,6 +15,7 @@ import quizAttemptRoutes from "./routes/quizAttemptsRoutes.js";
 import adminConfigRoutes from "./routes/adminConfigRoutes.js"
 import adminJobRoutes from "./routes/adminJobRoutes.js"
 import adminUserRoutes from "./routes/adminUserRoutes.js"
+import adminStatisticsRoutes from "./routes/adminStatisticsRoutes.js"
 
 const router = express.Router()
 
@@ -31,6 +32,7 @@ router.use("/preferences" , trainerPreferenceRoutes)
 router.use("/quizzes", quizRoutes)
 router.use("/quiz/attempts", quizAttemptRoutes)
 router.use("/admin",adminConfigRoutes)  
+router.use("/admin", adminStatisticsRoutes)
 router.use("/admin/jobs",adminJobRoutes)
 router.use("/admin/users", adminUserRoutes)
 
