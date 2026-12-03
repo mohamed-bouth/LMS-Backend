@@ -1,4 +1,5 @@
 import Module from "../models/module.js";
+import { deleteModulesWithContent } from "../services/moduleDeletionService.js";
 
 export async function getModulesByCourse(req, res, next) {
     try {
@@ -17,6 +18,35 @@ export async function getModulesByCourse(req, res, next) {
         next(error);
     }
 }
+
+export async function getModuleById(req, res, next) {
+    try {
+        const module = req.module;
+
+        res.status(200).json({
+            success: true,
+            data: {
+                module
+            }
+        });
+    } catch (error) {
+        next(error);
+    }
+}
+
+export async function deleteModule(req, res, next) {
+    try {
+        await deleteModulesWithContent([req.module._id], req.course._id);
+
+        res.status(200).json({
+            success: true,
+            message: "Module and associated content deleted successfully"
+        });
+    } catch (error) {
+        next(error);
+    }
+}
+
 export async function createModule(req, res, next) {
     try {
         const {

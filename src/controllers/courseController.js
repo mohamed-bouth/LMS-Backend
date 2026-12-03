@@ -1,5 +1,11 @@
 import mongoose from "mongoose";
 import Course from "../models/course.js";
+import Enrollment from "../models/Enrollment.js";
+import Feedback from "../models/Feedback.js";
+import Module from "../models/module.js";
+import Progress from "../models/progress.js";
+import TrainerPreference from "../models/TrainerPreference.js";
+import { deleteModulesWithContent } from "../services/moduleDeletionService.js";
 import { NotFoundError, ValidationError } from "../utils/errors.js";
 
 export async function getCourses(req, res, next) {
@@ -232,5 +238,32 @@ export async function archivedCourse(req, res, next) {
     }
     catch (error) {
         next(error)
+    }
+}
+
+export async function deleteCourse(req, res, next) {
+    try {
+        const course = req.course;
+        const modules = await Module.find({ course: course._id }).select("_id");
+
+        await Feedback.deleteMany({ course: course._id });
+        await Progress.deleteMany({ course: course._id });
+        await Enrollment.deleteMany({ course: course._id });
+        await TrainerPreference.updateMany(
+            { courses: course._id },
+            { $pull: { courses: course._id } }
+        );
+        await deleteModulesWithContent(
+            modules.map((module) => module._id),
+            course._id
+        );
+        await course.deleteOne();
+
+        res.status(200).json({
+            success: true,
+            message: "Course and all associated data deleted successfully"
+        });
+    } catch (error) {
+        next(error);
     }
 }

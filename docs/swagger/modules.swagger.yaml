@@ -51,6 +51,68 @@ paths:
           description: Course not found.
 
   /api/modules/{moduleId}:
+    get:
+      summary: Get module details by ID
+      tags: [Modules]
+      description: Trainers can view modules in their own courses. Admins can view any module, including drafts.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: moduleId
+          required: true
+          schema:
+            type: string
+          example: 672a1b2c3d4e5f6789012346
+      responses:
+        '200':
+          description: Module details.
+          content:
+            application/json:
+              example:
+                success: true
+                data:
+                  module:
+                    _id: 672a1b2c3d4e5f6789012346
+                    title: Variables
+                    description: Learn about JavaScript variables.
+                    position: 1
+                    estimatedDuration: 30
+                    status: draft
+                    course: 672a1b2c3d4e5f6789012345
+        '401':
+          description: Missing, invalid, or expired login token.
+        '403':
+          description: Only trainers and admins can view modules, and trainers can only view modules in their own courses.
+        '404':
+          description: Module not found.
+    delete:
+      summary: Hard-delete a module
+      tags: [Modules]
+      description: Deletes the module, its resources and uploaded files, quiz, and quiz attempts. Existing course progress is preserved and updated to remove references to the deleted module and resources.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: moduleId
+          required: true
+          schema:
+            type: string
+          example: 672a1b2c3d4e5f6789012346
+      responses:
+        '200':
+          description: Module and associated content deleted.
+          content:
+            application/json:
+              example:
+                success: true
+                message: Module and associated content deleted successfully
+        '401':
+          description: Missing, invalid, or expired login token.
+        '403':
+          description: Only trainers and admins can delete modules, and trainers can only delete modules in their own courses.
+        '404':
+          description: Module not found.
     put:
       summary: Update a module
       tags: [Modules]

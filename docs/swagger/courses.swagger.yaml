@@ -168,6 +168,36 @@ paths:
         '404':
           description: Course not found.
 
+    delete:
+      summary: Hard-delete a course
+      tags: [Courses]
+      description: Permanently deletes the course, its modules, resources and uploaded files, quizzes, quiz attempts, enrollments, progress, and feedback. Removes the course from trainer preferences.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+          example: 672a1b2c3d4e5f6789012345
+      responses:
+        '200':
+          description: Course and associated module content deleted.
+          content:
+            application/json:
+              example:
+                success: true
+                message: Course and all associated data deleted successfully
+        '400':
+          description: Invalid course ID.
+        '401':
+          description: Missing, invalid, or expired login token.
+        '403':
+          description: You do not own this course and are not an admin.
+        '404':
+          description: Course not found.
+
   /api/courses/{id}/publish:
     patch:
       summary: Publish a course

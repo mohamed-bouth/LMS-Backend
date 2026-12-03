@@ -7,7 +7,8 @@ import {
   publishCourse,
   unpublishCourse,
   archivedCourse,
-  getCourseForManageById
+  getCourseForManageById,
+  deleteCourse
 } from "../controllers/courseController.js";
 import { getModulesByCourse } from "../controllers/moduleController.js";
 import { authenticate, authorize } from "../middlewares/Auth.js";
@@ -55,6 +56,14 @@ router.patch(
   authorize("admin", "trainer"),
   ownCourse,
   archivedCourse,
+);
+
+router.delete(
+  "/:id",
+  authenticate,
+  authorize("admin", "trainer"),
+  ownCourse,
+  deleteCourse,
 );
 
 export default router;
